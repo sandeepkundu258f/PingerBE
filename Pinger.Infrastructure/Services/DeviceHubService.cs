@@ -18,6 +18,21 @@ public class DeviceHubService(AppDbContext dbContext) : IDeviceHubService
         return await ChangeUserSessionState(sessionId, false);
     }
 
+    public async Task<bool> RemoveSession(string sessionId)
+    {
+        if (!Guid.TryParse(sessionId, out var sessionGuid))
+            return false;
+
+        var userSession = await dbContext.UserSessions
+            .SingleOrDefaultAsync(x => x.SessionId == sessionGuid);
+        if (userSession is null)
+            return false;
+
+        dbContext.UserSessions.Remove(userSession);
+        await dbContext.SaveChangesAsync();
+        return true;
+    }
+
     public async Task<IEnumerable<DeviceListResponseDto>> ListDevices(int targetUserId)
     {
         try

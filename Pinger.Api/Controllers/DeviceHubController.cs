@@ -11,7 +11,7 @@ namespace Pinger.Api.Controllers;
 [ApiController]
 [Route("api/[controller]")]
 [Authorize]
-public class DeviceHubController(IDeviceHubService deviceHubService, SignalRSessionManager sessionManager): ControllerBase
+public class DeviceHubController(IDeviceHubService deviceHubService, SignalRSessionManager sessionManager) : ControllerBase
 {
     [ProducesResponseType(typeof(IEnumerable<DeviceListResponseDto>), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(StandardResponseDto), StatusCodes.Status401Unauthorized)]
@@ -44,14 +44,18 @@ public class DeviceHubController(IDeviceHubService deviceHubService, SignalRSess
     {
         try
         {
-            bool wasKicked = await sessionManager.KickSession(sessionId);
-            
-            if (wasKicked)
+            // Abort the live hub connection if one exists (also removes the DB row).
+            await sessionManager.KickSession(sessionId);
+
+            // Always remove the session row so offline/orphaned entries can be cleaned up too.
+            var removed = await deviceHubService.RemoveSession(sessionId);
+
+            if (removed)
             {
-                return StatusCode(StatusCodes.Status200OK, new StandardResponseDto($"SignalR connection for session {sessionId} aborted."));
+                return Ok(new StandardResponseDto($"Session {sessionId} terminated."));
             }
-            
-            return StatusCode(StatusCodes.Status404NotFound, new StandardResponseDto("No active SignalR connection found for this session."));
+
+            return NotFound(new StandardResponseDto("Session not found."));
         }
         catch (Exception e)
         {
