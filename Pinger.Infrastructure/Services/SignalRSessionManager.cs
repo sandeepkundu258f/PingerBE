@@ -20,22 +20,50 @@ public class SignalRSessionManager(IServiceScopeFactory scopeFactory)
         _activeSessions.TryRemove(sessionId, out _);
     }
 
+    /// <summary>
+    /// Resolves the userId owning a session id: from the live hub connection when
+    /// the device is online, otherwise from the persisted session row.
+    /// </summary>
+    public async Task<int?> ResolveUserIdForSession(string sessionId, IServiceProvider scopeProvider)
+    {
+        if (_activeSessions.TryGetValue(sessionId, out var callerContext))
+        {
+            var userIdString = callerContext.UserIdentifier;
+            if (int.TryParse(userIdString, out var liveUserId))
+                return liveUserId;
+        }
+
+        if (Guid.TryParse(sessionId, out var sessionGuid))
+        {
+            using var scope = scopeFactory.CreateScope();
+            var dbContext = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            var userSession = await dbContext.UserSessions.AsNoTracking()
+                .SingleOrDefaultAsync(x => x.SessionId == sessionGuid);
+            return userSession?.UserId;
+        }
+
+        return null;
+    }
+
     public async Task<bool> KickSession(string sessionId)
     {
         if (_activeSessions.TryRemove(sessionId, out var callerContext))
         {
-            using (var scope = scopeFactory.CreateScope())
+            if (Guid.TryParse(sessionId, out var sessionGuid))
             {
-                var dbContext = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-                
-                var userSession = await dbContext.UserSessions.SingleOrDefaultAsync(x => x.SessionId == Guid.Parse(sessionId));
-                if (userSession != null)
+                using (var scope = scopeFactory.CreateScope())
                 {
-                    dbContext.UserSessions.Remove(userSession);
-                    await dbContext.SaveChangesAsync();
+                    var dbContext = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+
+                    var userSession = await dbContext.UserSessions.SingleOrDefaultAsync(x => x.SessionId == sessionGuid);
+                    if (userSession != null)
+                    {
+                        dbContext.UserSessions.Remove(userSession);
+                        await dbContext.SaveChangesAsync();
+                    }
                 }
             }
-            
+
             // Abort the connection; the client detects the server-initiated close and logs out.
             callerContext.Abort();
             return true;
