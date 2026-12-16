@@ -36,6 +36,7 @@ public class SignalRSessionManager(IServiceScopeFactory scopeFactory)
                 }
             }
             
+            // Abort the connection; the client detects the server-initiated close and logs out.
             callerContext.Abort();
             return true;
         }
