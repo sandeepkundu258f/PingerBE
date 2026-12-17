@@ -90,6 +90,7 @@ public class UserService(AppDbContext dbcontext) : IUserService
                 {
                     UserId = u.Id,
                     Username = u.Username,
+                    FullName = u.FullName,
                     CreatedAt =  u.CreatedAt,
                     UpdatedAt = u.UpdatedAt,
                     IsDeleted =  u.IsDeleted,
@@ -132,6 +133,7 @@ public class UserService(AppDbContext dbcontext) : IUserService
                 {
                     UserId = u.Id,
                     Username = u.Username,
+                    FullName = u.FullName,
                     CreatedAt =  u.CreatedAt,
                     UpdatedAt = u.UpdatedAt,
                     IsDeleted =  u.IsDeleted,

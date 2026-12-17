@@ -4,6 +4,7 @@ public class UserDetailResponseDto
 {
     public int UserId { get; set; }
     public required string Username { get; set; }
+    public string ? FullName { get; set; }
     public DateTime CreatedAt { get; set; }
     public DateTime UpdatedAt { get; set; }
     public bool IsDeleted { get; set; }
