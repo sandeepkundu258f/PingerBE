@@ -70,6 +70,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
         {
             entity.HasKey(x => x.Id);
             entity.HasIndex(x => x.Username).IsUnique();
+            entity.Property(x => x.FullName);
             
             entity.Property(r => r.CreatedAt).HasDefaultValueSql("CURRENT_TIMESTAMP");
             entity.Property(r => r.UpdatedAt).HasDefaultValueSql("CURRENT_TIMESTAMP");
@@ -80,6 +81,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
                 {
                     Id = (int)UserEnum.sysadmin,
                     Username = nameof(UserEnum.sysadmin), //sysadmin
+                    FullName = "System Administrator",
                     PasswordHash = "$2a$12$SYJyDpVwm.1//dVZTKX.B.PdnIpDFqUk4LUsWdYwSqZBZk8LsHzwW", //password
                     IsDeleted = false
                 }

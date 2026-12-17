@@ -4,7 +4,7 @@ Pinger is a collection of real-time session tracker endpoints built with **Signa
 
 ## Tech Stack
 
-- .NET 10 / ASP.NET Core
+- .NET 11 / ASP.NET Core
 - SignalR
 - Entity Framework Core
 

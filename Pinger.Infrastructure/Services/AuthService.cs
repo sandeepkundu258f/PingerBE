@@ -23,6 +23,7 @@ public class AuthService(AppDbContext dbContext, IConfiguration configuration) :
             var user = new User
             {
                 Username = request.Username,
+                FullName = request.FullName,
                 PasswordHash = BCrypt.Net.BCrypt.HashPassword(request.Password),
             };
 
