@@ -8,3 +8,4 @@ riderModule.iml
 *.DotSettings*
 *.db-shm
 *.db-wal
+/.junie
